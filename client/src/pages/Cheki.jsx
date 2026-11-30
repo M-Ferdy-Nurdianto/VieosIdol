@@ -272,7 +272,7 @@ const Cheki = () => {
           ) : (
             <motion.div initial={{ y: 30, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }} className="relative w-full max-w-5xl md:aspect-[21/8] group">
               <div className="relative md:absolute md:inset-0 bg-[#1E2132] rounded-[1.5rem] md:rounded-[2.5rem] shadow-[0_20px_60px_-10px_rgba(0,0,0,0.4)] md:shadow-[0_40px_100px_-20px_rgba(0,0,0,0.6)] overflow-hidden border border-white/10 flex flex-col md:flex-row items-stretch">
-                <div className="absolute inset-0 grayscale group-hover:grayscale-0 transition-all duration-700 pointer-events-none" style={{ backgroundImage: "url('/photo/hero/hero.webp')", backgroundSize: '152%', backgroundPosition: '49% 0%', backgroundRepeat: 'no-repeat', opacity: 0.8 }} aria-hidden="true" />
+                <div className="absolute inset-0 grayscale group-hover:grayscale-0 transition-all duration-700 pointer-events-none" style={{ backgroundImage: `url('${globalSettings?.prices?.hero_group_photo || '/photo/hero/hero.webp'}')`, backgroundSize: '152%', backgroundPosition: '49% 0%', backgroundRepeat: 'no-repeat', opacity: 0.8 }} aria-hidden="true" />
                 <div className="relative flex-grow overflow-hidden h-[180px] sm:h-[240px] md:h-auto z-10">
                   <div className="absolute inset-0 bg-gradient-to-r from-[#1E2132]/60 via-transparent to-[#1E2132]/90 hidden md:block" />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#1E2132] via-transparent to-transparent md:hidden" />

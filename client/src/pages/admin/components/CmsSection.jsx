@@ -29,7 +29,10 @@ const CmsSection = ({
   isSavingMember,
   onDeleteMember,
   deletingId,
-  showToast
+  showToast,
+  globalSettings,
+  onSaveGroupPhotos,
+  isSavingGroupPhotos
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [viewMode, setViewMode] = useState('list'); // 'list' | 'add' | 'edit'
@@ -37,6 +40,8 @@ const CmsSection = ({
   const [form, setForm] = useState(INITIAL_FORM);
   const [isUploading, setIsUploading] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [uploadingGroupKey, setUploadingGroupKey] = useState(null);
+  const [draggingGroupKey, setDraggingGroupKey] = useState(null);
 
   const openAddPage = () => {
     setEditingMember(null);
@@ -113,6 +118,30 @@ const CmsSection = ({
 
     const file = e.dataTransfer?.files?.[0];
     await processPhotoFile(file);
+  };
+
+  const processGroupPhotoFile = async (key, file) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showToast?.('File harus berupa gambar (JPG, PNG, WEBP)', 'error');
+      return;
+    }
+
+    setUploadingGroupKey(key);
+    try {
+      const res = await uploadMemberPhoto(file);
+      if (res?.url) {
+        await onSaveGroupPhotos?.({ [key]: res.url });
+      }
+    } catch (err) {
+      showToast?.(err.message || 'Gagal mengunggah foto grup', 'error');
+    } finally {
+      setUploadingGroupKey(null);
+    }
+  };
+
+  const resetGroupPhoto = async (key) => {
+    await onSaveGroupPhotos?.({ [key]: '' });
   };
 
   const handleSubmit = async (e) => {
@@ -378,13 +407,33 @@ const CmsSection = ({
     );
   });
 
+  const heroGroupPhoto = globalSettings?.prices?.hero_group_photo || '';
+  const aboutGroupPhoto = globalSettings?.prices?.about_group_photo || '';
+
+  const groupPhotoSlots = [
+    {
+      key: 'hero_group_photo',
+      title: 'Foto Hero & Cheki Group',
+      subtitle: 'Tampil di Banner Utama & Kartu Group Cheki',
+      value: heroGroupPhoto,
+      fallback: '/photo/hero/hero.webp'
+    },
+    {
+      key: 'about_group_photo',
+      title: 'Foto About Group',
+      subtitle: 'Tampil di Section About Halaman Utama',
+      value: aboutGroupPhoto,
+      fallback: '/photo/about/about-hero.webp'
+    }
+  ];
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold uppercase tracking-tight">Manajemen Talent</h2>
           <p className="text-xs text-white/40 uppercase tracking-widest mt-1">
-            Kelola data member VIEOS ({membersList.length} member)
+            Kelola data member & foto grup VIEOS ({membersList.length} member)
           </p>
         </div>
 
@@ -395,6 +444,95 @@ const CmsSection = ({
           <Plus size={16} />
           <span>Tambah Member</span>
         </button>
+      </div>
+
+      {/* Group Photos Section */}
+      <div className="bg-[#121214] border border-white/10 rounded-2xl p-4 md:p-5 space-y-3">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="text-sm font-bold uppercase tracking-wider">Foto Grup</h3>
+            <p className="text-[11px] text-white/40">Drag & drop atau klik untuk mengganti foto grup (otomatis WebP)</p>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {groupPhotoSlots.map((slot) => {
+            const isSlotUploading = uploadingGroupKey === slot.key || isSavingGroupPhotos;
+            const isSlotDragging = draggingGroupKey === slot.key;
+
+            return (
+              <div
+                key={slot.key}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (!isSlotUploading) setDraggingGroupKey(slot.key);
+                }}
+                onDragLeave={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setDraggingGroupKey(null);
+                }}
+                onDrop={async (e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setDraggingGroupKey(null);
+                  if (isSlotUploading) return;
+                  const file = e.dataTransfer?.files?.[0];
+                  await processGroupPhotoFile(slot.key, file);
+                }}
+                className={`rounded-xl border-2 border-dashed p-3 transition-all flex items-center gap-4 ${
+                  isSlotDragging
+                    ? 'border-vibrant-pink bg-vibrant-pink/10'
+                    : 'border-white/10 bg-[#0A0A0B] hover:border-white/25'
+                }`}
+              >
+                <div className="w-20 aspect-[4/3] rounded-lg overflow-hidden bg-black/40 border border-white/10 shrink-0">
+                  <img
+                    src={slot.value || slot.fallback}
+                    alt={slot.title}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = slot.fallback;
+                    }}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+
+                <div className="flex-1 min-w-0 space-y-1.5">
+                  <p className="text-xs font-bold text-white truncate">{slot.title}</p>
+                  <p className="text-[10px] text-white/40 truncate">{slot.subtitle}</p>
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                    <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-colors">
+                      {isSlotUploading ? <LoadingSpinner size={12} /> : <Upload size={12} />}
+                      <span>{isSlotUploading ? 'Mengunggah...' : 'Ganti Foto'}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={isSlotUploading}
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          await processGroupPhotoFile(slot.key, file);
+                          e.target.value = '';
+                        }}
+                        className="hidden"
+                      />
+                    </label>
+                    {slot.value && (
+                      <button
+                        type="button"
+                        disabled={isSlotUploading}
+                        onClick={() => resetGroupPhoto(slot.key)}
+                        className="px-2.5 py-1 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 text-[10px] font-bold uppercase tracking-wider transition-colors disabled:opacity-50"
+                      >
+                        Reset Default
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {/* Search Bar */}

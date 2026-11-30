@@ -136,6 +136,7 @@ const Admin = () => {
   const [isSavingMember, setIsSavingMember] = useState(false);
   const [statusUpdatingId, setStatusUpdatingId] = useState(null);
   const [isSavingGlobalSettings, setIsSavingGlobalSettings] = useState(false);
+  const [isSavingGroupPhotos, setIsSavingGroupPhotos] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
   const [isUpdatingOTS, setIsUpdatingOTS] = useState(false);
   
@@ -607,6 +608,30 @@ const Admin = () => {
     });
   };
 
+  const handleSaveGroupPhotos = async (nextGroupPhotos) => {
+    setIsSavingGroupPhotos(true);
+    try {
+      const nextPrices = {
+        ...(globalSettings?.prices || {}),
+        ...nextGroupPhotos
+      };
+      const response = await fetch(`${ADMIN_API}/orders/settings`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prices: nextPrices })
+      });
+      if (!response.ok) throw new Error('Gagal menyimpan foto grup');
+      setGlobalSettings((prev) => ({ ...prev, prices: nextPrices }));
+      showToast('Foto grup berhasil diperbarui!');
+      return true;
+    } catch (err) {
+      showToast(err.message || 'Gagal memperbarui foto grup', 'error');
+      return false;
+    } finally {
+      setIsSavingGroupPhotos(false);
+    }
+  };
+
   const handleSaveMember = async (formData, mode, memberId) => {
     setIsSavingMember(true);
     try {
@@ -849,6 +874,9 @@ const Admin = () => {
             onDeleteMember={handleDeleteMember}
             deletingId={deletingId}
             showToast={showToast}
+            globalSettings={globalSettings}
+            onSaveGroupPhotos={handleSaveGroupPhotos}
+            isSavingGroupPhotos={isSavingGroupPhotos}
           />
         )}
 

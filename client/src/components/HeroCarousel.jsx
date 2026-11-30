@@ -34,7 +34,8 @@ const slides = [
   }
 ];
 
-const HeroCarousel = () => {
+const HeroCarousel = ({ heroPhoto }) => {
+  const activeHeroImage = heroPhoto || '/photo/hero/hero.webp';
   const [current, setCurrent] = useState(0);
   const [isLowPowerMode, setIsLowPowerMode] = useState(false);
   const [isSlideLoaded, setIsSlideLoaded] = useState(false);
@@ -99,7 +100,7 @@ const HeroCarousel = () => {
             )}
             <motion.img 
               ref={imgRef}
-              src={slides[current].image} 
+              src={activeHeroImage} 
               alt={slides[current].title}
               width={1920}
               height={1080}

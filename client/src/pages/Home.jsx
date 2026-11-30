@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { fetchEvents } from '../api';
+import { fetchEvents, fetchSettings } from '../api';
 import { ArrowRight, MapPin, Clock, Instagram, Youtube, Cherry, Star, MessageCircle } from 'lucide-react';
 import HeroCarousel from '../components/HeroCarousel';
 import Footer from '../components/Footer';
@@ -10,13 +10,26 @@ import EventSkeleton from '../components/EventSkeleton';
 const Home = () => {
   const [events, setEvents] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [groupPhotos, setGroupPhotos] = useState({
+    hero: '/photo/hero/hero.webp',
+    about: '/photo/about/about-hero.webp'
+  });
 
   useEffect(() => {
     const loadData = async () => {
       try {
-        const data = await fetchEvents();
+        const [data, settings] = await Promise.all([
+          fetchEvents(),
+          fetchSettings().catch(() => null)
+        ]);
         // Only show upcoming events
         setEvents(data.filter(e => e.status !== 'done'));
+        if (settings?.prices) {
+          setGroupPhotos({
+            hero: settings.prices.hero_group_photo || '/photo/hero/hero.webp',
+            about: settings.prices.about_group_photo || '/photo/about/about-hero.webp'
+          });
+        }
       } catch (err) {
         console.error("Failed to load events:", err);
       } finally {
@@ -42,7 +55,7 @@ const Home = () => {
 
       {/* Hero Carousel Section */}
       <section className="relative h-screen bg-black">
-         <HeroCarousel />
+         <HeroCarousel heroPhoto={groupPhotos.hero} />
       </section>
 
       {/* About Section - Scrapbook / Fanzine Style */}
@@ -65,7 +78,7 @@ const Home = () => {
                >
                   <div className="washi-tape -top-6 left-1/2 -translate-x-1/2 rotate-3 w-32 bg-vibrant-pink/40" />
                            <SkeletonImage
-                              src="/photo/about/about-hero.webp"
+                              src={groupPhotos.about}
                               alt="VIEOS Live performance"
                               wrapperClassName="w-full aspect-[4/5]"
                               className="w-full h-full object-cover bg-black/5"
@@ -84,7 +97,7 @@ const Home = () => {
                >
                   <div className="washi-tape -top-2 -right-10 rotate-45 w-24 bg-vibrant-blue/30" />
                            <SkeletonImage
-                              src="/photo/hero/hero.webp"
+                              src={groupPhotos.hero}
                               alt="Stage lights"
                               wrapperClassName="w-full aspect-square"
                               className="w-full h-full object-cover bg-black/5"
