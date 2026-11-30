@@ -14,7 +14,6 @@ import CmsSection from './components/CmsSection';
 import ExportSection from './components/ExportSection';
 import SettingsSection from './components/SettingsSection';
 import EventModal from './components/EventModal';
-import MemberModal from './components/MemberModal';
 import OrderEditModal from './components/OrderEditModal';
 import ConfirmModal from './components/ConfirmModal';
 import OrderDetailsModal from './components/OrderDetailsModal';
@@ -135,7 +134,6 @@ const Admin = () => {
   const [isSavingOTS, setIsSavingOTS] = useState(false);
   const [isSavingEvent, setIsSavingEvent] = useState(false);
   const [isSavingMember, setIsSavingMember] = useState(false);
-  const [memberModal, setMemberModal] = useState({ show: false, mode: 'add', data: null });
   const [statusUpdatingId, setStatusUpdatingId] = useState(null);
   const [isSavingGlobalSettings, setIsSavingGlobalSettings] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
@@ -609,20 +607,21 @@ const Admin = () => {
     });
   };
 
-  const handleSaveMember = async (formData) => {
+  const handleSaveMember = async (formData, mode, memberId) => {
     setIsSavingMember(true);
     try {
-      if (memberModal.mode === 'add') {
+      if (mode === 'add') {
         await createMember(formData);
         showToast(`Member "${formData.nickname}" berhasil ditambahkan!`);
-      } else if (memberModal.data?.id) {
-        await updateMember(memberModal.data.id, formData);
+      } else if (memberId) {
+        await updateMember(memberId, formData);
         showToast(`Data member "${formData.nickname}" berhasil diperbarui!`);
       }
-      setMemberModal({ show: false, mode: 'add', data: null });
       fetchData();
+      return true;
     } catch (err) {
       showToast(err.message || 'Gagal menyimpan data member', 'error');
+      return false;
     } finally {
       setIsSavingMember(false);
     }
@@ -845,10 +844,11 @@ const Admin = () => {
             membersList={membersList}
             getMemberImageSrc={getMemberImageSrc}
             getMemberFallbackImage={getMemberFallbackImage}
-            onAddMember={() => setMemberModal({ show: true, mode: 'add', data: null })}
-            onEditMember={(member) => setMemberModal({ show: true, mode: 'edit', data: member })}
+            onSaveMember={handleSaveMember}
+            isSavingMember={isSavingMember}
             onDeleteMember={handleDeleteMember}
             deletingId={deletingId}
+            showToast={showToast}
           />
         )}
 
@@ -914,16 +914,6 @@ const Admin = () => {
         handleEventSubmit={handleEventSubmit}
         isSavingEvent={isSavingEvent}
         globalSettings={globalSettings}
-      />
-
-      <MemberModal
-        memberModal={memberModal}
-        setMemberModal={setMemberModal}
-        onSaveMember={handleSaveMember}
-        isSavingMember={isSavingMember}
-        getMemberImageSrc={getMemberImageSrc}
-        getMemberFallbackImage={getMemberFallbackImage}
-        showToast={showToast}
       />
 
       <ConfirmModal 
