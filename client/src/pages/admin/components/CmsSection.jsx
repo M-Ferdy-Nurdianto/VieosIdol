@@ -17,7 +17,6 @@ const INITIAL_FORM = {
   theme_color: '#FF1B8D',
   birth_date: '',
   instagram: '',
-  catchphrase: '',
   jiko: '',
   image_url: ''
 };
@@ -53,7 +52,6 @@ const CmsSection = ({
       theme_color: member.theme_color || member.themeColor || '#FF1B8D',
       birth_date: member.birth_date || '',
       instagram: member.instagram || '',
-      catchphrase: member.catchphrase || '',
       jiko: member.jiko || '',
       image_url: member.image_url || ''
     });
@@ -138,7 +136,7 @@ const CmsSection = ({
       theme_color: form.theme_color || '#FF1B8D',
       birth_date: form.birth_date.trim(),
       instagram: form.instagram.trim(),
-      catchphrase: form.catchphrase.trim(),
+      catchphrase: editingMember?.catchphrase ?? '-',
       jiko: form.jiko.trim(),
       image_url: form.image_url.trim(),
       highlight: false
@@ -203,7 +201,7 @@ const CmsSection = ({
               }`}
             >
               <div
-                className="w-24 h-24 rounded-xl overflow-hidden bg-black/40 border-2 shrink-0 flex items-center justify-center"
+                className="w-24 aspect-[4/5] rounded-xl overflow-hidden bg-black/40 border-2 shrink-0 flex items-center justify-center"
                 style={{ borderColor: form.theme_color || '#FF1B8D' }}
               >
                 {previewSrc ? (
@@ -339,17 +337,6 @@ const CmsSection = ({
             </div>
           </div>
 
-          {/* Catchphrase */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-white/50 ml-1">Catchphrase / Tagline</label>
-            <input
-              value={form.catchphrase}
-              onChange={(e) => setForm((prev) => ({ ...prev, catchphrase: e.target.value }))}
-              placeholder="Tagline singkat member (opsional)"
-              className="w-full bg-[#0A0A0B] border border-white/20 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-vibrant-pink"
-            />
-          </div>
-
           {/* Jikoshoukai */}
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-white/50 ml-1">Jikoshoukai</label>
@@ -440,7 +427,7 @@ const CmsSection = ({
               key={member.id}
               className="bg-[#121214] border border-white/10 rounded-xl overflow-hidden transition-colors hover:border-white/20 flex flex-col animate-in fade-in zoom-in-95 duration-300 group"
             >
-              <div className="aspect-square bg-black/20 relative">
+              <div className="aspect-[4/5] bg-black/20 relative">
                 <img
                   src={getMemberImageSrc(member)}
                   alt={member.nickname}
