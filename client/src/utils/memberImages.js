@@ -77,7 +77,7 @@ export const getLocalMemberImage = (member) => {
 };
 
 export const getMemberImageSrc = (member) => {
-    return getLocalMemberImage(member) || member?.image || member?.image_url || DEFAULT_MEMBER_IMAGE;
+    return member?.image_url || member?.image || getLocalMemberImage(member) || DEFAULT_MEMBER_IMAGE;
 };
 
 export const getMemberFallbackImage = (member) => {
@@ -102,13 +102,18 @@ export const getMemberChekiImageSrc = (member) => {
         return LOCAL_MEMBER_CHEKI_IMAGE_BY_ID[id];
     }
     
-    // 4. Construct path dynamically as fallback
+    // 4. Use uploaded member image if available for newly added members
+    if (member?.image_url || member?.image) {
+        return member.image_url || member.image;
+    }
+
+    // 5. Construct path dynamically as fallback
     if (nickname) {
         const capNickname = nickname.charAt(0).toUpperCase() + nickname.slice(1);
         return `/photo/cheki/${capNickname}.webp`;
     }
 
-    // 5. Ultimate Fallback to regular local member image
+    // 6. Ultimate Fallback to regular local member image
     return getLocalMemberImage(member) || DEFAULT_MEMBER_IMAGE;
 };
 

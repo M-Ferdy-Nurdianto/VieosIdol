@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Menu } from 'lucide-react';
-import { fetchMembers, API_URL } from '../../api';
+import { fetchMembers, createMember, updateMember, deleteMember, API_URL } from '../../api';
 import { getMemberImageSrc, getMemberFallbackImage } from '../../utils/memberImages';
 import { supabase } from '../../supabase';
 
@@ -14,6 +14,7 @@ import CmsSection from './components/CmsSection';
 import ExportSection from './components/ExportSection';
 import SettingsSection from './components/SettingsSection';
 import EventModal from './components/EventModal';
+import MemberModal from './components/MemberModal';
 import OrderEditModal from './components/OrderEditModal';
 import ConfirmModal from './components/ConfirmModal';
 import OrderDetailsModal from './components/OrderDetailsModal';
@@ -133,6 +134,8 @@ const Admin = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isSavingOTS, setIsSavingOTS] = useState(false);
   const [isSavingEvent, setIsSavingEvent] = useState(false);
+  const [isSavingMember, setIsSavingMember] = useState(false);
+  const [memberModal, setMemberModal] = useState({ show: false, mode: 'add', data: null });
   const [statusUpdatingId, setStatusUpdatingId] = useState(null);
   const [isSavingGlobalSettings, setIsSavingGlobalSettings] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
@@ -606,6 +609,46 @@ const Admin = () => {
     });
   };
 
+  const handleSaveMember = async (formData) => {
+    setIsSavingMember(true);
+    try {
+      if (memberModal.mode === 'add') {
+        await createMember(formData);
+        showToast(`Member "${formData.nickname}" berhasil ditambahkan!`);
+      } else if (memberModal.data?.id) {
+        await updateMember(memberModal.data.id, formData);
+        showToast(`Data member "${formData.nickname}" berhasil diperbarui!`);
+      }
+      setMemberModal({ show: false, mode: 'add', data: null });
+      fetchData();
+    } catch (err) {
+      showToast(err.message || 'Gagal menyimpan data member', 'error');
+    } finally {
+      setIsSavingMember(false);
+    }
+  };
+
+  const handleDeleteMember = (member) => {
+    setConfirmModal({
+      show: true,
+      title: 'Hapus Member',
+      message: `Apakah Anda yakin ingin menghapus member "${member.nickname}"? Tindakan ini tidak dapat dibatalkan.`,
+      onConfirm: async () => {
+        setConfirmModal(prev => ({ ...prev, show: false }));
+        setDeletingId(member.id);
+        try {
+          await deleteMember(member.id);
+          showToast(`Member "${member.nickname}" berhasil dihapus.`);
+          fetchData();
+        } catch (err) {
+          showToast(err.message || 'Gagal menghapus member', 'error');
+        } finally {
+          setDeletingId(null);
+        }
+      }
+    });
+  };
+
   const deleteOrder = async (id) => {
     const order = orders.find(o => o.id === id);
     const refName = order?.nickname || order?.public_code || id;
@@ -802,6 +845,10 @@ const Admin = () => {
             membersList={membersList}
             getMemberImageSrc={getMemberImageSrc}
             getMemberFallbackImage={getMemberFallbackImage}
+            onAddMember={() => setMemberModal({ show: true, mode: 'add', data: null })}
+            onEditMember={(member) => setMemberModal({ show: true, mode: 'edit', data: member })}
+            onDeleteMember={handleDeleteMember}
+            deletingId={deletingId}
           />
         )}
 
@@ -867,6 +914,16 @@ const Admin = () => {
         handleEventSubmit={handleEventSubmit}
         isSavingEvent={isSavingEvent}
         globalSettings={globalSettings}
+      />
+
+      <MemberModal
+        memberModal={memberModal}
+        setMemberModal={setMemberModal}
+        onSaveMember={handleSaveMember}
+        isSavingMember={isSavingMember}
+        getMemberImageSrc={getMemberImageSrc}
+        getMemberFallbackImage={getMemberFallbackImage}
+        showToast={showToast}
       />
 
       <ConfirmModal 

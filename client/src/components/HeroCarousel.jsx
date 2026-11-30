@@ -103,8 +103,8 @@ const HeroCarousel = () => {
               alt={slides[current].title}
               width={1920}
               height={1080}
-               initial={{ opacity: 0 }}
-               animate={{ opacity: isSlideLoaded ? 1 : 0 }}
+               initial={current === 0 ? { opacity: 1 } : { opacity: 0 }}
+               animate={{ opacity: (current === 0 || isSlideLoaded) ? 1 : 0 }}
                transition={{ opacity: { duration: isLowPowerMode ? 0.6 : 1, ease: [0.22, 1, 0.36, 1] } }}
               loading="eager"
               fetchpriority="high"
@@ -138,7 +138,7 @@ const HeroCarousel = () => {
         <AnimatePresence mode="wait">
           <motion.div
             key={current}
-            initial={{ y: 20, opacity: 0 }}
+            initial={current === 0 ? { y: 0, opacity: 1 } : { y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -10, opacity: 0 }}
             transition={textTransition}

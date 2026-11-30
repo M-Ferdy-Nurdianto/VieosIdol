@@ -20,17 +20,64 @@ exports.getMembers = async (req, res) => {
     }
 };
 
+const MEMBER_FIELDS = [
+    'name',
+    'nickname',
+    'role',
+    'fullname',
+    'birth_date',
+    'instagram',
+    'theme_color',
+    'image_url',
+    'symbol',
+    'vibe',
+    'catchphrase',
+    'jiko',
+    'highlight'
+];
+
+const sanitizeMemberPayload = (body = {}, { isCreate = false } = {}) => {
+    const payload = {};
+    for (const key of MEMBER_FIELDS) {
+        if (body[key] !== undefined) {
+            payload[key] = typeof body[key] === 'string' ? body[key].trim() : body[key];
+        }
+    }
+
+    if (isCreate) {
+        const nickname = payload.nickname || '';
+        const vibe = payload.vibe || '';
+        if (!payload.name) {
+            payload.name = payload.fullname || (vibe ? `${nickname}, ${vibe}` : nickname);
+        }
+        if (!payload.symbol && nickname) {
+            payload.symbol = nickname.charAt(0).toUpperCase();
+        }
+        if (payload.highlight === undefined) {
+            payload.highlight = false;
+        }
+    }
+
+    return payload;
+};
+
 exports.addMember = async (req, res) => {
     try {
+        const payload = sanitizeMemberPayload(req.body, { isCreate: true });
+        if (!payload.nickname || !payload.name) {
+            return res.status(400).json({ error: 'Nickname dan nama member wajib diisi' });
+        }
+
         const { data, error } = await supabase
             .from('members')
-            .insert(req.body)
+            .insert(payload)
             .select()
             .single();
 
         if (error) throw error;
         res.status(201).json(data);
     } catch (error) {
+        console.error('addMember error:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -38,16 +85,26 @@ exports.addMember = async (req, res) => {
 exports.updateMember = async (req, res) => {
     try {
         const { id } = req.params;
+        const payload = sanitizeMemberPayload(req.body);
+
+        if (Object.keys(payload).length === 0) {
+            return res.status(400).json({ error: 'Tidak ada data yang diperbarui' });
+        }
+
         const { data, error } = await supabase
             .from('members')
-            .update(req.body)
+            .update(payload)
             .eq('id', id)
             .select()
             .single();
 
         if (error) throw error;
+        if (!data) {
+            return res.status(404).json({ error: 'Member tidak ditemukan' });
+        }
         res.status(200).json(data);
     } catch (error) {
+        console.error('updateMember error:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -63,6 +120,7 @@ exports.deleteMember = async (req, res) => {
         if (error) throw error;
         res.status(200).json({ message: 'Member deleted' });
     } catch (error) {
+        console.error('deleteMember error:', error);
         res.status(500).json({ error: error.message });
     }
 };

@@ -103,7 +103,10 @@ export const createMember = async (memberData) => {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(memberData),
         });
-        if (!response.ok) throw new Error('Failed to create member');
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.error || 'Failed to create member');
+        }
         return await response.json();
     } catch (error) {
         console.error('Error creating member:', error);
@@ -118,7 +121,10 @@ export const updateMember = async (id, memberData) => {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(memberData),
         });
-        if (!response.ok) throw new Error('Failed to update member');
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.error || 'Failed to update member');
+        }
         return await response.json();
     } catch (error) {
         console.error('Error updating member:', error);
@@ -131,7 +137,10 @@ export const deleteMember = async (id) => {
         const response = await fetch(`${API_URL}/public/members/${id}`, {
             method: 'DELETE',
         });
-        if (!response.ok) throw new Error('Failed to delete member');
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.error || 'Failed to delete member');
+        }
         return await response.json();
     } catch (error) {
         console.error('Error deleting member:', error);
@@ -153,7 +162,10 @@ export const uploadMemberPhoto = async (file) => {
             method: 'POST',
             body: formData,
         });
-        if (!response.ok) throw new Error('Failed to upload photo');
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.error || 'Failed to upload photo');
+        }
         return await response.json();
     } catch (error) {
         console.error('Error uploading photo:', error);

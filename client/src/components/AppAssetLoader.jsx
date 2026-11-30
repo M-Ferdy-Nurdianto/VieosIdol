@@ -37,19 +37,6 @@ const AppAssetLoader = ({ children }) => {
         };
     }, []);
 
-    if (!isReady) {
-        return (
-            <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#0E111A]">
-                <div className="text-center">
-                    <div className="mx-auto mb-4 h-12 w-12 rounded-full border-4 border-white/20 border-t-vibrant-pink animate-spin" />
-                    <p className="text-[11px] font-black uppercase tracking-[0.35em] text-white/80">
-                        Loading Assets
-                    </p>
-                </div>
-            </div>
-        );
-    }
-
     return children;
 };
 

@@ -21,7 +21,8 @@ const lazyRetry = (componentImport) => {
   });
 };
 
-const Home = lazyRetry(() => import('./pages/Home'));
+import Home from './pages/Home';
+// const Home = lazyRetry(() => import('./pages/Home'));
 const Members = lazyRetry(() => import('./pages/Members'));
 const MemberDetail = lazyRetry(() => import('./pages/MemberDetail'));
 const Music = lazyRetry(() => import('./pages/Music'));
