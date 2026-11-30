@@ -158,9 +158,6 @@ const CmsSection = ({
       : (viewMode === 'edit' && editingMember
           ? getMemberImageSrc(editingMember)
           : '/logos/vieos.webp');
-    const detectedSymbol = form.nickname.trim()
-      ? form.nickname.trim().charAt(0).toUpperCase()
-      : '-';
 
     return (
       <div className="space-y-6 max-w-3xl animate-in fade-in duration-200">
@@ -270,12 +267,7 @@ const CmsSection = ({
           {/* Nickname & Vibe */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between px-1">
-                <label className="text-xs font-semibold text-white/50">Nickname *</label>
-                <span className="text-[10px] text-white/30 uppercase tracking-wider">
-                  Inisial: <strong className="text-white/60">{detectedSymbol}</strong>
-                </span>
-              </div>
+              <label className="block text-xs font-semibold text-white/50 ml-1">Nickname *</label>
               <input
                 required
                 value={form.nickname}
@@ -286,7 +278,7 @@ const CmsSection = ({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-white/50 ml-1">Vibe / Color Persona</label>
+              <label className="block text-xs font-semibold text-white/50 ml-1">Vibe / Color Persona</label>
               <input
                 value={form.vibe}
                 onChange={(e) => setForm((prev) => ({ ...prev, vibe: e.target.value }))}
@@ -299,13 +291,13 @@ const CmsSection = ({
           {/* Theme Color, Birth Date, Instagram */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-white/50 ml-1">Warna Tema</label>
+              <label className="block text-xs font-semibold text-white/50 ml-1">Warna Tema</label>
               <div className="flex items-center gap-2">
                 <input
                   type="color"
                   value={form.theme_color || '#FF1B8D'}
                   onChange={(e) => setForm((prev) => ({ ...prev, theme_color: e.target.value }))}
-                  className="w-11 h-10 rounded-xl bg-[#0A0A0B] border border-white/20 cursor-pointer p-0.5 shrink-0"
+                  className="w-11 h-[42px] rounded-xl bg-[#0A0A0B] border border-white/20 cursor-pointer p-0.5 shrink-0"
                 />
                 <input
                   value={form.theme_color}
@@ -317,7 +309,7 @@ const CmsSection = ({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-white/50 ml-1">Tanggal Lahir</label>
+              <label className="block text-xs font-semibold text-white/50 ml-1">Tanggal Lahir</label>
               <input
                 value={form.birth_date}
                 onChange={(e) => setForm((prev) => ({ ...prev, birth_date: e.target.value }))}
@@ -327,7 +319,7 @@ const CmsSection = ({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-white/50 ml-1">Instagram</label>
+              <label className="block text-xs font-semibold text-white/50 ml-1">Instagram</label>
               <input
                 value={form.instagram}
                 onChange={(e) => setForm((prev) => ({ ...prev, instagram: e.target.value }))}
