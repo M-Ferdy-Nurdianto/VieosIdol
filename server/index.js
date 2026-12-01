@@ -52,10 +52,19 @@ app.use(standardLimiter);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
+const writeLog = (line) => {
+    if (process.env.VERCEL) return;
+    try {
+        fs.appendFileSync(logFile, line);
+    } catch (_) {
+        // Ignore filesystem write errors in read-only environments
+    }
+};
+
 // Logging middleware
 app.use((req, res, next) => {
     res.on('finish', () => {
-        fs.appendFileSync(logFile, `[${new Date().toISOString()}] ${req.method} ${req.url} -> ${res.statusCode} (Origin: ${req.headers.origin})\x0a`);
+        writeLog(`[${new Date().toISOString()}] ${req.method} ${req.url} -> ${res.statusCode} (Origin: ${req.headers.origin})\n`);
     });
     next();
 });
@@ -67,7 +76,7 @@ app.get('/api/keep-alive', getKeepAlive);
 
 // Global Error Handler
 app.use((err, req, res, next) => {
-    fs.appendFileSync(logFile, `[${new Date().toISOString()}] ERROR: ${err.stack || err}\x0a`);
+    writeLog(`[${new Date().toISOString()}] ERROR: ${err.stack || err}\n`);
     console.error(err.stack);
     const isCorsError = typeof err.message === 'string' && err.message.startsWith('CORS blocked for origin:');
     const statusCode = isCorsError ? 403 : 500;

@@ -1,7 +1,4 @@
 const supabase = require('../supabaseClient');
-const fs = require('fs');
-const path = require('path');
-const logFile = path.join(__dirname, '../debug.log');
 
 // Get all members
 exports.getMembers = async (req, res) => {
@@ -14,7 +11,6 @@ exports.getMembers = async (req, res) => {
         if (error) throw error;
         res.status(200).json(data);
     } catch (error) {
-        fs.appendFileSync(logFile, `[${new Date().toISOString()}] getMembers error: ${error.stack || error}\x0a`);
         console.error('getMembers error:', error);
         res.status(500).json({ error: error.message });
     }
@@ -112,13 +108,19 @@ exports.updateMember = async (req, res) => {
 exports.deleteMember = async (req, res) => {
     try {
         const { id } = req.params;
-        const { error } = await supabase
+        const { data, error } = await supabase
             .from('members')
             .delete()
-            .eq('id', id);
+            .eq('id', id)
+            .select();
 
         if (error) throw error;
-        res.status(200).json({ message: 'Member deleted' });
+        if (!data || data.length === 0) {
+            return res.status(404).json({
+                error: 'Member tidak ditemukan atau tidak memiliki izin hapus (cek SUPABASE_SERVICE_ROLE_KEY / RLS policy)'
+            });
+        }
+        res.status(200).json({ message: 'Member deleted', deleted: data[0] });
     } catch (error) {
         console.error('deleteMember error:', error);
         res.status(500).json({ error: error.message });
